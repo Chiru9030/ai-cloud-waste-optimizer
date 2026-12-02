@@ -1,20 +1,25 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Azure Cloud Waste Segregator</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <title>Cloud Waste Segregator</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="header">
     <div class="brand">
-      <div class="logo-icon">☁️</div>
+      <div class="logo-icon">CW</div>
       <div>
-        <h3>Azure Waste Segregator</h3>
-        <span class="subtext">AI-Powered Cloud FinOps</span>
+        <h3>Cloud Waste Segregator</h3>
+        <span class="subtext">AI FinOps Extension v1.0</span>
       </div>
     </div>
-    <span id="azureBadge" class="badge-status">Azure Ready</span>
+    <span id="azureBadge" class="badge-status">Ready</span>
+  </div>
+
+  <div class="api-config">
+    <input id="apiUrlInput" type="url" placeholder="Backend API URL (e.g. https://finops.example.com)" aria-label="Backend API URL" />
+    <button id="demoTokenBtn" type="button" class="btn-secondary">Demo Auth</button>
   </div>
 
   <div class="kpi-banner">
@@ -28,11 +33,11 @@
     </div>
   </div>
 
-  <p id="status_msg" class="status-text">Ready to scan Microsoft Azure assets.</p>
-  
+  <p id="status_msg" class="status-text">Configure backend URL and scan assets.</p>
+
   <div class="button-row">
-    <button id="scanBtn" class="btn-primary">Scan Azure Resources</button>
-    <button id="optimizeBtn" class="btn-success hidden">Optimize All Waste</button>
+    <button id="scanBtn" class="btn-primary" type="button">Scan Cloud Resources</button>
+    <button id="optimizeBtn" class="btn-success hidden" type="button">Optimize All Waste</button>
   </div>
 
   <div id="results_area">
@@ -53,9 +58,9 @@
   </div>
 
   <div class="footer-row">
-    <a href="http://localhost:5001" target="_blank" class="dashboard-link">Open Full Web Dashboard ↗</a>
+    <a id="dashboardLink" href="#" target="_blank" rel="noopener noreferrer" class="dashboard-link hidden">Open Full Web Dashboard</a>
   </div>
-  
+
   <script src="popup.js"></script>
 </body>
 </html>

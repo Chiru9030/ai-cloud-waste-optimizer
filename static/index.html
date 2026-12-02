@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Cloud Waste Optimizer v1.0 | FinOps Telemetry Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script
+    src="https://code.jquery.com/jquery-3.7.1.min.js"
+    integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+    crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">CW</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>AI Cloud Waste Optimizer</h1>
+            <span class="pill pill-accent">v1.0.0 FINOPS</span>
+          </div>
+          <p class="subtitle">Lloyd's K-Means Clustering &bull; Autonomous Azure &amp; Multi-Cloud Cost Governance</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="connPill" class="pill pill-muted">Telemetry Ready</span>
+        <span id="userPill" class="pill pill-muted">Signed Out</span>
+        <button id="demoLoginBtn" class="btn btn-primary" type="button">Demo Operator Sign-In</button>
+        <button id="scanBtn" class="btn btn-secondary" type="button" disabled>Rescan</button>
+        <button id="optimizeAllBtn" class="btn btn-success" type="button" disabled>Optimize All Waste</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button" disabled>Reset</button>
+        <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="authCard" class="panel auth-banner">
+      <div class="auth-copy">
+        <h2>Authenticate FinOps Operator Session</h2>
+        <p>Sign in with your account or launch an instant Demo Operator JWT session to inspect live K-Means clusters and trigger remediation.</p>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <input id="loginUsername" type="text" placeholder="Username (e.g. finops-operator)" autocomplete="username" required />
+        <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="panel kpi-card">
+        <span class="kpi-label">Identified Waste Assets</span>
+        <strong id="kpiWasteCount" class="kpi-value">--</strong>
+        <span id="kpiWastePct" class="kpi-note muted">Sign in to run scan</span>
+      </article>
+      <article class="panel kpi-card">
+        <span class="kpi-label">Potential Monthly Savings</span>
+        <strong id="kpiSavings" class="kpi-value text-green">--</strong>
+        <span id="kpiAnnual" class="kpi-note text-green">-- / yr forecast &bull; -- kg CO2e</span>
+      </article>
+      <article class="panel kpi-card">
+        <span class="kpi-label">Total Monthly Cloud Spend</span>
+        <strong id="kpiSpend" class="kpi-value">--</strong>
+        <span class="kpi-note muted">Azure &amp; Multi-Cloud Estate</span>
+      </article>
+      <article class="panel kpi-card">
+        <span class="kpi-label">FinOps Health Score</span>
+        <strong id="kpiScore" class="kpi-value text-sky">--</strong>
+        <span id="kpiClusters" class="kpi-note muted">KMeans (k=3) Telemetry</span>
+      </article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <h3>AI Segregation Breakdown</h3>
+          <span class="pill pill-muted">K-Means + Heuristics</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="categoryCanvas" width="380" height="230"></canvas>
+        </div>
+        <div class="legend-grid">
+          <span><i class="dot dot-red"></i>Idle Zombie</span>
+          <span><i class="dot dot-amber"></i>Overprovisioned</span>
+          <span><i class="dot dot-purple"></i>Orphan Storage</span>
+          <span><i class="dot dot-green"></i>Optimal SLA</span>
+          <span><i class="dot dot-sky"></i>Remediated</span>
+        </div>
+      </article>
+
+      <article class="panel chart-panel chart-wide">
+        <div class="panel-head">
+          <h3>6-Month Spend vs Waste &amp; Savings Trend (USD)</h3>
+          <span class="pill pill-muted">Live SQLite WAL Snapshot</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="trendsCanvas" width="760" height="250"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="tabs-bar">
+        <div class="tabs-group">
+          <button id="tabInventory" class="tab-btn active" type="button" data-tab="inventory">Inventory &amp; Actions</button>
+          <button id="tabAdvisor" class="tab-btn" type="button" data-tab="advisor">Register Asset &amp; AI Advisor</button>
+          <button id="tabAudit" class="tab-btn" type="button" data-tab="audit">Remediation Audit Ledger</button>
+        </div>
+        <div class="filter-bar">
+          <select id="categoryFilter" aria-label="Filter by waste category">
+            <option value="ALL">All Classifications</option>
+            <option value="IDLE_WASTE">IDLE_WASTE</option>
+            <option value="OVERPROVISIONED">OVERPROVISIONED</option>
+            <option value="ORPHANED_STORAGE">ORPHANED_STORAGE</option>
+            <option value="OPTIMAL">OPTIMAL</option>
+            <option value="OPTIMIZED">OPTIMIZED</option>
+          </select>
+          <input id="searchInput" type="search" placeholder="Search ID, SKU, region..." />
+        </div>
+      </div>
+
+      <div id="panelInventory" class="tab-panel">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Resource &amp; Provider</th>
+                <th>Region &amp; SKU</th>
+                <th>CPU / RAM / IOPS</th>
+                <th>AI Segregation &amp; Cluster</th>
+                <th class="num">Monthly Spend</th>
+                <th class="num">Monthly Savings</th>
+                <th class="center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="resourcesBody">
+              <tr>
+                <td colspan="7" class="empty-cell">Click "Demo Operator Sign-In" to load cloud telemetry.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panelAdvisor" class="tab-panel hidden">
+        <div class="split-grid">
+          <form id="resourceForm" class="card-subpanel">
+            <h3>Ingest Custom Cloud Workload</h3>
+            <p class="muted small">Register any Azure, AWS, or GCP workload to evaluate via Lloyd's K-Means clustering.</p>
+            <div class="form-grid">
+              <label>Resource ID<input id="resIdInput" type="text" placeholder="az-vm-batch-07" required /></label>
+              <label>Provider
+                <select id="resProviderInput">
+                  <option value="Microsoft Azure">Microsoft Azure</option>
+                  <option value="AWS">AWS</option>
+                  <option value="Google Cloud">Google Cloud</option>
+                </select>
+              </label>
+              <label>Region<input id="resRegionInput" type="text" value="eastus" required /></label>
+              <label>SKU / Size<input id="resSkuInput" type="text" value="Standard_D4s_v5" required /></label>
+              <label>CPU %<input id="resCpuInput" type="number" step="0.1" min="0" max="100" value="3.4" required /></label>
+              <label>Memory %<input id="resMemInput" type="number" step="0.1" min="0" max="100" value="7.5" required /></label>
+              <label>Monthly Cost ($)<input id="resCostInput" type="number" step="0.01" min="1" value="146.00" required /></label>
+              <label>Disk IOPS<input id="resIopsInput" type="number" min="0" value="8" required /></label>
+            </div>
+            <button id="addResourceBtn" type="submit" class="btn btn-primary">Ingest &amp; Classify Workload</button>
+          </form>
+
+          <div class="card-subpanel">
+            <div class="panel-head">
+              <h3>Autonomous FinOps Executive Advisor</h3>
+              <span id="advisorEngineBadge" class="pill pill-accent">Ready</span>
+            </div>
+            <p class="muted small">Synthesizes CLI remediation runbooks with optional Gemini Pro or deterministic FinOps rules.</p>
+            <div class="advisor-controls">
+              <input id="advisorFocusInput" type="text" placeholder="Scope focus (e.g. non-prod idle VMs)" />
+              <button id="advisorBtn" type="button" class="btn btn-success">Generate FinOps Brief</button>
+            </div>
+            <div id="advisorSummary" class="advisor-box muted">Click "Generate FinOps Brief" to build prioritized CLI commands.</div>
+            <ul id="advisorSteps" class="cli-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelAudit" class="tab-panel hidden">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Operator</th>
+                <th>Resource</th>
+                <th>Action</th>
+                <th class="num">Prev Spend</th>
+                <th class="num">New Spend</th>
+                <th class="num">Saved/mo</th>
+                <th>Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody">
+              <tr>
+                <td colspan="8" class="empty-cell">No remediation events recorded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    AI Cloud Waste Optimizer v1.0.0 &bull; Hardened FastAPI + SQLite WAL + Lloyd's K-Means FinOps Console
+  </footer>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

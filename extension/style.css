@@ -217,3 +217,33 @@ td {
 .dashboard-link:hover {
   text-decoration: underline;
 }
+
+
+.api-config {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.api-config input {
+  flex: 1;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  color: #f8fafc;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+
+.btn-secondary {
+  flex: 0 0 auto;
+  background: #334155;
+  color: #f8fafc;
+}
+
+.sku-label { font-weight: 600; }
+.cell-muted { color: #94a3b8; font-size: 10px; }
+.cell-savings { color: #4ade80; font-size: 10px; font-weight: 700; }
+.cell-applying { color: #38bdf8; font-size: 10px; }
+.cell-error { color: #f87171; font-size: 10px; }
+.badge-live { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }

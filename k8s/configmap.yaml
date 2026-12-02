@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finops-config
+  namespace: cloud-finops
+data:
+  APP_ENV: "production"
+  PORT: "5001"
+  DATA_DIR: "/app/data"
+  LOG_LEVEL: "INFO"
+  RATE_LIMIT_PER_MIN: "120"
+  AZURE_RESOURCE_GROUP: "rg-cloudwaste-prod"

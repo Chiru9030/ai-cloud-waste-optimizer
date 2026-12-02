@@ -1,136 +1,119 @@
-# AI-Powered Cloud Waste Segregation System (Microsoft Azure Edition)
+# AI Cloud Waste Optimizer v1.0.0
 
-> **Autonomous Cloud FinOps, Telemetry Analyzer & AI-Driven Waste Remediator**  
-> *Developed for Woxsen University &bull; Presented by Chiranjeevi M, Pranav Reddy A, Shivamani G*
+![Version](https://img.shields.io/badge/version-v1.0.0-0ea5e9?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Non--Root%20Read--Only-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Hardened%20Manifests-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)
 
----
-
-## 📌 Executive Summary
-
-Cloud infrastructure frequently accumulates **unused or underutilized cloud resources ("cloud waste")**—such as zombie VMs running 24/7 with zero traffic, overprovisioned compute instances, and unattached storage volumes. This waste escalates monthly cloud bills by **30% to 50%** and leads to unnecessary energy consumption.
-
-The **AI-Powered Cloud Waste Segregation System** autonomously scans cloud assets across **Microsoft Azure**, applies **Unsupervised Machine Learning (K-Means Clustering)** and multi-variable heuristic scoring to classify resources into distinct waste categories, and provides automated one-click remediation actions (*Deallocate*, *Resize*, *Delete*).
+Autonomous **Cloud FinOps Telemetry Classifier & Waste Remediation Gateway** supporting **Microsoft Azure**, **AWS**, and **Google Cloud** workloads with **Lloyd's K-Means Clustering**, **CO2e Carbon Accounting**, **SQLite WAL Persistence**, and a **CSP-Hardened Web Dashboard + Chrome Extension**.
 
 ---
 
-## 🏗️ System Architecture
+## Live Interactive Demo
+
+![AI Cloud Waste Optimizer Demo](docs/demo.gif)
+
+<details>
+<summary>Full-Resolution FinOps Telemetry Console Screenshot</summary>
+
+![AI Cloud Waste Optimizer Console](docs/screenshot.png)
+
+</details>
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Azure["Microsoft Azure Cloud Infrastructure"]
-        VMs["Azure Virtual Machines\n(Standard_D4s, B2s, etc.)"]
-        Disks["Azure Managed Disks\n(Standard / Premium SSD)"]
-        IPs["Public IP Addresses"]
-        Monitor["Azure Monitor Metrics\n(Percentage CPU, Memory, IOPS)"]
-    end
-
-    subgraph Backend["Python Flask FinOps Engine (app.py)"]
-        AzMgr["Azure Cloud Manager\n(azure_manager.py)\nLive SDK / Simulation"]
-        AIEngine["AI Classification Engine\n(ai_engine.py)\nScikit-Learn KMeans"]
-        Pricing["Azure Pricing Catalog\n(FinOps ROI Estimator)"]
-        Feedback["Feedback Audit Logger\n(feedback_audit.json)"]
-    end
-
-    subgraph Client["Presentation & User Interfaces"]
-        Dashboard["Web Dashboard\n(http://localhost:5000)\nKPIs & Chart.js"]
-        Extension["Chrome Extension\n(SmartWasteExtension)\n1-Click Remediation"]
-    end
-
-    VMs & Disks & IPs & Monitor --> AzMgr
-    AzMgr --> AIEngine
-    AIEngine --> Pricing
-    Pricing --> Dashboard
-    Pricing --> Extension
-    Dashboard & Extension -- "1-Click Remediate" --> AzMgr
-    Dashboard & Extension -- "Admin Feedback" --> Feedback
+    UI["FinOps Console UI (CSP + jQuery 3.7.1)"] -->|"Bearer JWT + Zod/Pydantic JSON"| API["FastAPI Gateway (app/api.py)"]
+    EXT["Chrome Extension (DOM-Safe extension/)"] -->|"Configurable Endpoint + Bearer Auth"| API
+    API -->|"HS256 Auth + RBAC + Rate Limit"| SEC["Security Layer (app/security.py)"]
+    API --> MGR["Cloud Resource Manager (app/cloud_manager.py)"]
+    MGR -->|"Optional Live Azure Compute/Monitor SDK"| AZ["Microsoft Azure Cloud API"]
+    MGR -->|"Persist Inventory & State"| DB[("SQLite WAL / PostgreSQL\n(app/storage.py)")]
+    MGR --> ENG["Lloyd's K-Means & Carbon Engine (app/finops_engine.py)"]
+    API --> ADV["FinOps Executive Advisor (app/ai_advisor.py)"]
+    ADV -->|"Optional Keyed LLM"| GEM["Google Gemini Pro API"]
+    ADV -->|"Offline Deterministic Fallback"| RUN["Azure CLI Remediation Runbook"]
 ```
 
 ---
 
-## ⚡ Key Segregation Categories & Remediation Actions
+## Key Engineering Capabilities
 
-| Segregation Category | Criteria | AI Recommendation | Financial Impact |
-| :--- | :--- | :--- | :--- |
-| 🔴 **IDLE_WASTE (Zombie)** | CPU < 5%, RAM < 10% | **DEALLOCATE** | Eliminates 100% of compute billing ($0.00/mo) |
-| 🟠 **OVERPROVISIONED** | 5% $\le$ CPU < 25% on high SKU | **RESIZE to `Standard_B2s`** | Reduces compute bill by ~60% to 80% |
-| 🟣 **ORPHANED_STORAGE** | Unattached Managed Disk / IP | **DELETE** | Eliminates idle storage waste |
-| 🟢 **OPTIMAL (Critical)** | Healthy utilization (> 40% CPU) | **RETAIN** | Preserves production workload SLAs |
+- **Mathematical Lloyd's K-Means Clustering (`k=3`)**: Z-score normalizes `(CPU %, RAM %, log1p(IOPS), Monthly Cost)` across workloads without external bloat, paired with multi-factor heuristics (`IDLE_WASTE`, `OVERPROVISIONED`, `ORPHANED_STORAGE`, `OPTIMAL`, `OPTIMIZED`).
+- **Carbon Footprint Reduction Tracking**: Estimates monthly compute wattage and regional grid carbon intensity (`kg CO2e/mo`) saved per deallocation or resize action.
+- **Role-Based Access & Security Hardening**: Scrypt password hashing, HMAC-SHA256 JWT tokens (`operator` / `viewer` RBAC), strict sliding-window rate limiting, non-wildcard CORS, and strict `Content-Security-Policy` headers (`0` `innerHTML` sinks across dashboard & extension).
+- **Durable Audit Ledger & Trends**: Every `DEALLOCATE`, `RESIZE`, `DELETE`, `RESET`, and admin feedback action persists atomically in SQLite WAL (`DATA_DIR/finops.db`).
+- **Optional Live Cloud & AI Integrations**: Connects cleanly to live Microsoft Azure Subscriptions (`AZURE_SUBSCRIPTION_ID`) and Google Gemini Pro (`GEMINI_API_KEY`) while providing full deterministic offline operation out of the box.
 
 ---
 
-## 🚀 Quick Start Guide
+## Tech Stack
 
-### 1. Prerequisites
-Ensure you have Python 3.10+ installed:
+| Layer | Technology |
+| :--- | :--- |
+| **API & Runtime** | Python 3.12, FastAPI, Uvicorn, Pydantic v2, HTTPX |
+| **ML & Analytics** | Pure-Python Standardized Lloyd's K-Means (`k=3`), Multi-Factor Cost & CO2e Modeler |
+| **Persistence** | SQLite WAL Mode (`finops.db`), Configurable `DATABASE_URL` |
+| **Frontend & Extension** | Semantic HTML5/CSS3, Canvas 2D Charts, jQuery 3.7.1 (SRI), Chrome MV3 Extension |
+| **Security & Testing** | Scrypt + HMAC-SHA256 JWT, RBAC, Sliding Rate Limiter, CSP Headers, Pytest |
+| **Deployment** | Non-Root Read-Only Docker (`UID 1000`), Docker Compose, Kubernetes, Render, Ubuntu VM |
+
+---
+
+## Setup & Deployment
+
+### Local Development
 ```bash
-python3 --version
+cp .env.example .env
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+python main.py
 ```
+Open `http://127.0.0.1:5001` and click **Demo Operator Sign-In** (or authenticate via `POST /api/auth/login`).
 
-### 2. Navigate to Project
+### Docker & Docker Compose (Non-Root + Read-Only RootFS)
 ```bash
-cd "/Users/chiranjeevi/Desktop/WOXSEN /Projects/AI_Cloud_Waste_Extension"
+docker compose up --build -d
+curl -s http://127.0.0.1:5001/api/healthz
 ```
+The container runs as `finops` (`UID 1000`), mounts `/app/data` cleanly, and ships with a built-in `HEALTHCHECK`.
 
-### 3. Start the Backend Server
-```bash
-python3 app.py
-```
-The server will start on: **`http://localhost:5001`** *(Port 5001 is used by default on macOS to avoid port 5000 AirPlay Receiver conflicts)*.
-
-### 4. Access the Web Dashboard
-Open your browser and navigate to:
-👉 **[http://localhost:5001](http://localhost:5001)**
-
-You will see:
-- Real-time Microsoft Azure connection status pill.
-- Live executive KPI cards: Monthly Spend, Potential Monthly Savings, Identified Waste %, Health Score.
-- Interactive Chart.js graphs: Waste breakdown doughnut and 6-month historical FinOps savings trend.
-- Full resource table with individual **Deallocate**, **Resize**, and **Delete** action triggers.
-- **"Optimize All Waste"** button for instant bulk remediation.
+### Kubernetes & Cloud Deploy
+- **Kubernetes**: Apply hardened manifests (`runAsNonRoot`, `readOnlyRootFilesystem`, liveness/readiness probes) under [k8s/](k8s/deployment.yaml):
+  ```bash
+  kubectl apply -f k8s/namespace.yaml -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml
+  ```
+- **Render**: Deploy directly using [render.yaml](render.yaml).
+- **Ubuntu/Debian VM**: Run [deploy/vm/bootstrap.sh](deploy/vm/bootstrap.sh) to provision `systemd` + Uvicorn.
 
 ---
 
-## 🧩 Installing the Chrome Extension
+## API Overview
 
-1. Open Google Chrome and navigate to: `chrome://extensions/`
-2. Enable **"Developer mode"** (toggle in the top-right corner).
-3. Click **"Load unpacked"**.
-4. Select the folder:
-   `/Users/chiranjeevi/Desktop/WOXSEN /Projects/LAUNCHED/SmartWasteExtension`
-5. Click on the extension icon in Chrome's toolbar to open the **Azure Waste Segregator popup**.
-6. Click **"Scan Azure Resources"** to see live metrics and trigger 1-click remediation directly from your browser!
-
----
-
-## ☁️ Connecting to Live Microsoft Azure
-
-By default, the system runs in **High-Fidelity Azure Simulation Mode** with realistic Azure enterprise resources (`Standard_D4s_v5`, `Standard_D8s_v5`, `Standard_E4s_v5`, `Standard_B2s` in regions like `eastus`, `centralindia`, `westeurope`).
-
-To connect to your **live Microsoft Azure Cloud account**:
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Fill in your Azure Service Principal credentials:
-   ```env
-   AZURE_SUBSCRIPTION_ID="your-subscription-id"
-   AZURE_TENANT_ID="your-tenant-id"
-   AZURE_CLIENT_ID="your-app-client-id"
-   AZURE_CLIENT_SECRET="your-client-secret"
-   AZURE_RESOURCE_GROUP="your-resource-group"
-   ```
-3. Install Azure SDK packages (optional):
-   ```bash
-   pip install azure-identity azure-mgmt-compute azure-mgmt-monitor
-   ```
-4. Restart `app.py`. The system will automatically detect the credentials and switch the badge to **"Live Azure Cloud Connected"**.
+| Endpoint | Auth | Purpose |
+| :--- | :--- | :--- |
+| `GET /api/healthz`, `GET /api/readyz` | Public | Liveness & SQLite database readiness probe |
+| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/demo` | Public | Issue JWT Bearer tokens (`operator` / `viewer`) |
+| `GET /recommendations`, `GET /api/resources` | Bearer | Run Lloyd's K-Means scan & return cost/CO2e breakdown |
+| `POST /api/resources` | Operator | Ingest custom Azure, AWS, or GCP workload telemetry |
+| `POST /api/action`, `POST /api/optimize-all`, `POST /api/reset` | Operator | Execute single/bulk remediation or restore baseline |
+| `POST /api/advisor` | Bearer | Generate FinOps CLI runbook (Gemini Pro or deterministic) |
+| `GET /api/audit`, `GET /api/trends`, `GET /api/metrics` | Bearer | Audit ledger, 6-month trend series, & operational metrics |
 
 ---
 
-## 🧪 Automated System Verification
+## Testing & Verification
 
-To run the automated end-to-end verification test suite:
 ```bash
-python3 test_system.py
+pytest -v
 ```
-Outputs test confirmation for Azure telemetry fetching, AI KMeans segregation, and all Flask REST endpoints.
+Tests verify authentication/RBAC enforcement, Pydantic bounds checking, K-Means classification, SQLite WAL persistence across app restarts, bulk optimization, baseline resets, and security headers.
+
+Licensed under the [MIT License](LICENSE).

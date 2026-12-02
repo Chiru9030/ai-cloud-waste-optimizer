@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ai-cloud-waste-optimizer
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "5001"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_DIR
+        value: /app/data
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AZURE_SUBSCRIPTION_ID
+        sync: false

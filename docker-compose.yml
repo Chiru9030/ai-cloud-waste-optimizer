@@ -1,13 +1,34 @@
-version: '3.8'
-
 services:
   finops-api:
-    build: .
-    container_name: ai_cloud_waste_optimizer
-    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-cloud-waste-optimizer
+    restart: unless-stopped
+    read_only: true
     ports:
-      - "5000:5000"
+      - "${PORT:-5001}:5001"
     environment:
-      - PORT=5000
-      - FLASK_ENV=production
-      - AZURE_SUBSCRIPTION_ID=${AZURE_SUBSCRIPTION_ID:-demo-subscription-id}
+      - PORT=5001
+      - APP_ENV=${APP_ENV:-production}
+      - DATA_DIR=/app/data
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5001,http://127.0.0.1:5001}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - AZURE_SUBSCRIPTION_ID=${AZURE_SUBSCRIPTION_ID:-}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-}
+      - AZURE_RESOURCE_GROUP=${AZURE_RESOURCE_GROUP:-rg-cloudwaste-prod}
+    tmpfs:
+      - /tmp
+    volumes:
+      - finops_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/api/healthz').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  finops_data:
